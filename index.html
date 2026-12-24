@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingliz tili testlari</title>
+<style>
+:root{--bg:#eef3fb;--card:#fff;--ink:#14213d;--line:#c5d2ea;--blue:#2447c5;--ok:#bfebcc;--bad:#ffd0cc;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1a2440;--ink:#e8eefc;--line:#33436b;--blue:#8ea6ff;--ok:#1d5233;--bad:#6b2b2b;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:24px 16px}
+h1{font:700 2rem Georgia,serif;margin:0 0 16px}
+button{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue)}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}
+progress{width:100%;accent-color:var(--blue)}
+</style>
+</head>
+<body>
+<main><h1>Ingliz tili testlari</h1><div id="app"></div></main>
+<script>
+// Yangi savol qo'shish: ["Savol", "TO'G'RI javob", "xato 1", "xato 2"]
+const BAZA = {
+ "A1 (boshlang‘ich)": [
+  ["I ___ a student.","am","is","are"],
+  ["She ___ coffee every day.","drinks","drink","drinking"],
+  ["“Kitob” inglizcha qanday?","book","pen","desk"],
+  ["There ___ two cats.","are","is","am"],
+  ["This is ___ apple.","an","a","two"],
+  ["___ you like music?","Do","Does","Are"]
+ ],
+ "A2 (o‘rta boshlang‘ich)": [
+  ["Yesterday I ___ to school.","went","go","gone"],
+  ["He is ___ than me.","taller","tall","tallest"],
+  ["Look! It ___.","is raining","rains","rained"],
+  ["How ___ water do you need?","much","many","few"],
+  ["I have lived here ___ 2020.","since","for","from"],
+  ["We ___ visit them tomorrow.","will","did","have"]
+ ],
+ "B1 (o‘rta)": [
+  ["If it rains, we ___ at home.","will stay","stayed","would stay"],
+  ["The house ___ built in 1990.","was","is being","has"],
+  ["I’m looking forward to ___ you.","seeing","see","saw"],
+  ["She has ___ finished her work.","already","yet","ago"],
+  ["You ___ smoke here. It’s forbidden.","mustn’t","don’t have to","needn’t"],
+  ["He asked me where I ___.","lived","do live","am live"]
+ ]
+};
+const app = document.getElementById("app");
+let list, i, score;
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; app.append(e); return e; };
+const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+function menu(){
+ app.textContent = ""; el("p","Darajani tanlang:");
+ for (const k in BAZA) el("button",k).onclick = () => { list = mix(BAZA[k]); i = score = 0; ask(); };
+}
+function ask(){
+ app.textContent = "";
+ if (i === list.length) {
+  el("h2", `Natija: ${score} / ${list.length}`);
+  el("button","Boshqa test tanlash").onclick = menu; return;
+ }
+ const [q, right, ...wrong] = list[i];
+ const bar = el("progress",""); bar.max = list.length; bar.value = i;
+ el("h2", q);
+ let done = false;
+ const buttons = mix([right, ...wrong]).map(a => {
+  const b = el("button", a);
+  b.onclick = () => {
+   if (done) return; done = true;
+   if (a === right) score++; else b.className = "bad";
+   buttons.find(x => x.textContent === right).className = "ok";
+   el("button","Keyingi savol").onclick = () => { i++; ask(); };
+  };
+  return b;
+ });
+}
+menu();
+</script>
+</body>
+</html>
